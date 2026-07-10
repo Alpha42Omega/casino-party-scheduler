@@ -1,0 +1,188 @@
+// Prisma schema for the casino party scheduling app
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  OWNER
+  DEALER
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum TokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum SignupStatus {
+  PENDING
+  APPROVED
+}
+
+enum QuoteStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+}
+
+enum DiscountType {
+  PERCENT
+  FLAT
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  passwordHash  String
+  role          Role      @default(DEALER)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+
+  eventsOwned   Event[]        @relation("EventOwner")
+  signups       Signup[]
+  gameTables    GameTable[]    @relation("TableOwner")
+  chipInventory ChipInventory?
+  quotes        Quote[]        @relation("QuoteOwner")
+}
+
+model VerificationToken {
+  id        String    @id @default(cuid())
+  email     String
+  token     String    @unique
+  type      TokenType
+  expires   DateTime
+  createdAt DateTime  @default(now())
+
+  @@index([email, type])
+}
+
+model Event {
+  id          String      @id @default(cuid())
+  title       String
+  clientName  String?
+  location    String
+  date        DateTime
+  startTime   String
+  endTime     String
+  notes       String?
+  status      EventStatus @default(DRAFT)
+  traysNeeded Int         @default(0)
+  createdAt   DateTime    @default(now())
+
+  ownerId String
+  owner   User   @relation("EventOwner", fields: [ownerId], references: [id])
+
+  games Game[]
+}
+
+model Game {
+  id           String   @id @default(cuid())
+  name         String
+  slotsNeeded  Int      @default(1)
+  notes        String?
+  tablesNeeded Int      @default(1)
+  createdAt    DateTime @default(now())
+
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  tableId String?
+  table   GameTable? @relation(fields: [tableId], references: [id])
+
+  signups Signup[]
+}
+
+model Signup {
+  id        String       @id @default(cuid())
+  status    SignupStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+
+  gameId String
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  dealerId String
+  dealer   User   @relation(fields: [dealerId], references: [id])
+
+  @@unique([gameId, dealerId])
+}
+
+model GameTable {
+  id        String   @id @default(cuid())
+  name      String
+  quantity  Int      @default(1)
+  notes     String?
+  createdAt DateTime @default(now())
+
+  ownerId String
+  owner   User   @relation("TableOwner", fields: [ownerId], references: [id])
+
+  games Game[]
+}
+
+model ChipInventory {
+  id                 String @id @default(cuid())
+  fullTraysAvailable Int    @default(0)
+
+  ownerId String @unique
+  owner   User   @relation(fields: [ownerId], references: [id])
+
+  denominations ChipDenomination[]
+}
+
+model ChipDenomination {
+  id           String @id @default(cuid())
+  label        String
+  value        Int
+  countPerTray Int
+  order        Int    @default(0)
+
+  chipInventoryId String
+  chipInventory   ChipInventory @relation(fields: [chipInventoryId], references: [id], onDelete: Cascade)
+}
+
+model Quote {
+  id            String       @id @default(cuid())
+  token         String       @unique
+  clientName    String
+  clientEmail   String
+  eventDate     DateTime?
+  location      String?
+  notes         String?
+  validUntil    DateTime?
+  taxRate       Float        @default(0)
+  discountType  DiscountType @default(PERCENT)
+  discountValue Float        @default(0)
+  status        QuoteStatus  @default(DRAFT)
+  sentAt        DateTime?
+  respondedAt   DateTime?
+  createdAt     DateTime     @default(now())
+
+  ownerId String
+  owner   User   @relation("QuoteOwner", fields: [ownerId], references: [id])
+
+  lineItems QuoteLineItem[]
+}
+
+model QuoteLineItem {
+  id          String @id @default(cuid())
+  description String
+  quantity    Int    @default(1)
+  unitPrice   Float
+  order       Int    @default(0)
+
+  quoteId String
+  quote   Quote  @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+}
