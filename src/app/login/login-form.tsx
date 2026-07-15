@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   loginAction,
   resendVerificationAction,
@@ -18,6 +18,8 @@ export function LoginForm() {
       resendVerificationAction(String(formData.get("email") ?? "")),
     undefined
   );
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   return (
     <div className="flex flex-col gap-4">
@@ -31,6 +33,8 @@ export function LoginForm() {
             name="email"
             type="email"
             required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             className="rounded border border-neutral-300 px-3 py-2"
           />
         </div>
@@ -48,6 +52,8 @@ export function LoginForm() {
             name="password"
             type="password"
             required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="rounded border border-neutral-300 px-3 py-2"
           />
         </div>

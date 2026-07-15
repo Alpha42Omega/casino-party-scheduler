@@ -1,10 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { registerAction } from "./actions";
 
 export function RegisterForm() {
   const [state, formAction, pending] = useActionState(registerAction, undefined);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   if (state && "success" in state) {
     return (
@@ -36,6 +39,8 @@ export function RegisterForm() {
           name="name"
           type="text"
           required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           className="rounded border border-neutral-300 px-3 py-2"
         />
       </div>
@@ -48,6 +53,8 @@ export function RegisterForm() {
           name="email"
           type="email"
           required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           className="rounded border border-neutral-300 px-3 py-2"
         />
       </div>
@@ -61,6 +68,8 @@ export function RegisterForm() {
           type="password"
           required
           minLength={8}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           className="rounded border border-neutral-300 px-3 py-2"
         />
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { resetPasswordAction, type ResetPasswordState } from "./actions";
 
 export function ResetPasswordForm({ token }: { token: string }) {
@@ -8,6 +8,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
     ResetPasswordState,
     FormData
   >((prev, formData) => resetPasswordAction(token, prev, formData), undefined);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
@@ -21,6 +23,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
           type="password"
           required
           minLength={8}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           className="rounded border border-neutral-300 px-3 py-2"
         />
       </div>
@@ -34,6 +38,8 @@ export function ResetPasswordForm({ token }: { token: string }) {
           type="password"
           required
           minLength={8}
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
           className="rounded border border-neutral-300 px-3 py-2"
         />
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { forgotPasswordAction } from "./actions";
 
 export function ForgotPasswordForm() {
@@ -8,6 +8,7 @@ export function ForgotPasswordForm() {
     forgotPasswordAction,
     undefined
   );
+  const [email, setEmail] = useState("");
 
   if (state?.message) {
     return (
@@ -36,6 +37,8 @@ export function ForgotPasswordForm() {
           name="email"
           type="email"
           required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
           className="rounded border border-neutral-300 px-3 py-2"
         />
       </div>

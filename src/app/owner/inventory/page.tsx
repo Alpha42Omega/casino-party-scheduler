@@ -138,7 +138,7 @@ export default async function InventoryPage() {
                   </form>
                 </div>
                 <p className="text-xs text-neutral-500">
-                  {table.quantity} owned &middot; {reserved} reserved for
+                  {table.quantity} owned &middot; {reserved} reserved for{" "}
                   upcoming events &middot;{" "}
                   <span
                     className={available < 0 ? "font-medium text-red-600" : ""}
@@ -218,7 +218,7 @@ export default async function InventoryPage() {
         </form>
 
         <p className="text-xs text-neutral-500">
-          {fullTraysAvailable} owned &middot; {traysReserved} reserved for
+          {fullTraysAvailable} owned &middot; {traysReserved} reserved for{" "}
           upcoming events &middot;{" "}
           <span
             className={
